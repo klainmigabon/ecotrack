@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<h1><%= heading %></h1>
+<form method="post" action="<%= action %>" class="card form narrow">
+  <input type="hidden" name="csrf" value="<%= csrf %>">
+  <label>Location <input name="location" value="<%= f.location %>" placeholder="e.g. Purok 2, near the chapel" required></label>
+  <label>Waste type
+    <select name="waste_type">
+      <% WASTE_TYPES.forEach(function (t) { %><option value="<%= t %>" <%= f.waste_type === t ? 'selected' : '' %>><%= t.charAt(0).toUpperCase() + t.slice(1) %></option><% }) %>
+    </select>
+  </label>
+  <label>Capacity (kg) <input type="number" step="0.01" min="0.01" name="capacity_kg" value="<%= f.capacity_kg %>" required></label>
+  <label>Current fill (kg) <input type="number" step="0.01" min="0" name="current_fill_kg" value="<%= f.current_fill_kg %>" required></label>
+  <label>Status
+    <select name="status">
+      <% BIN_STATUSES.forEach(function (t) { %><option value="<%= t %>" <%= f.status === t ? 'selected' : '' %>><%= t.charAt(0).toUpperCase() + t.slice(1) %></option><% }) %>
+    </select>
+  </label>
+  <div class="actions"><button class="btn" type="submit"><%= submit %></button><a class="btn ghost" href="/dashboard">Cancel</a></div>
+</form>
+<%- include('partials/footer') %>

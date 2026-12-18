@@ -1,0 +1,59 @@
+<%- include('partials/header') %>
+<h1>Pickups</h1>
+
+<% if (user.role === 'resident') { %>
+<form method="post" action="/requests" class="card form narrow">
+  <input type="hidden" name="csrf" value="<%= csrf %>">
+  <h2>Request a pickup</h2>
+  <% if (!myBins.length) { %>
+    <p class="muted">You need a bin first. <a href="/bins/new">Add one</a>.</p>
+  <% } else { %>
+  <label>Bin
+    <select name="bin_id" required>
+      <% myBins.forEach(function (b) { %><option value="<%= b.id %>"><%= b.location %> (<%= b.waste_type %>)</option><% }) %>
+    </select>
+  </label>
+  <label>Note for the collector (optional) <input name="notes" maxlength="255"></label>
+  <button class="btn" type="submit">Request pickup</button>
+  <% } %>
+</form>
+<% } %>
+
+<h2>History</h2>
+<% if (!rows.length) { %>
+  <div class="card empty">No pickups yet.</div>
+<% } else { %>
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <th>Requested</th><th>Bin</th>
+    <th><%= user.role === 'collector' ? 'Resident' : 'Collector' %></th>
+    <th>Status</th><th>Result</th>
+    <% if (user.role === 'collector') { %><th>Complete</th><% } %>
+  </tr></thead>
+  <tbody>
+  <% rows.forEach(function (r) { %>
+    <tr>
+      <td><%= fmtDate(r.requested_at) %></td>
+      <td><%= r.location %><% if (r.notes) { %><br><span class="muted small"><%= r.notes %></span><% } %></td>
+      <td><%= user.role === 'collector' ? r.resident : (r.collector || 'Not assigned yet') %></td>
+      <td><span class="tag <%= r.status %>"><%= r.status %></span></td>
+      <td><%= r.status === 'completed' ? r.weight_kg + ' kg, ' + r.points_awarded + ' points' : '-' %></td>
+      <% if (user.role === 'collector') { %>
+      <td>
+        <% if (r.status === 'pending') { %>
+        <form method="post" action="/requests/<%= r.id %>/complete" class="inline">
+          <input type="hidden" name="csrf" value="<%= csrf %>">
+          <input type="number" name="weight_kg" step="0.01" min="0.01" value="<%= r.current_fill_kg %>" aria-label="Weight collected in kg" required>
+          <button class="btn small" type="submit">Complete</button>
+        </form>
+        <% } else { %>-<% } %>
+      </td>
+      <% } %>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<% } %>
+<%- include('partials/footer') %>

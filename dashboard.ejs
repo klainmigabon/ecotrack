@@ -1,0 +1,42 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <h1><%= user.role === 'resident' ? 'My bins' : 'All bins, fullest first' %></h1>
+  <% if (user.role === 'resident') { %>
+    <span class="points"><%= user.eco_points %> eco points</span>
+    <a class="btn" href="/bins/new">Add a bin</a>
+  <% } else { %>
+    <span class="points"><%= Number(user.total_collected_kg).toFixed(1) %> kg collected</span>
+  <% } %>
+</div>
+
+<% if (!bins.length) { %>
+  <div class="card empty">No bins yet. <% if (user.role === 'resident') { %><a href="/bins/new">Add your first bin</a> to start tracking its fill level.<% } %></div>
+<% } else { %>
+<div class="grid">
+<% bins.forEach(function (b) { const pct = b.capacity_kg > 0 ? Math.min(100, Math.round(b.current_fill_kg / b.capacity_kg * 100)) : 0; %>
+  <article class="card bin type-<%= b.waste_type %>">
+    <div class="gauge" aria-label="<%= pct %> percent full">
+      <div class="fill <%= pct >= 90 ? 'hot' : '' %>" style="height:<%= pct %>%"></div>
+      <span><%= pct %>%</span>
+    </div>
+    <div class="info">
+      <h2><%= b.location %></h2>
+      <p class="muted"><%= b.waste_type.charAt(0).toUpperCase() + b.waste_type.slice(1) %> waste &middot; <%= b.current_fill_kg %> / <%= b.capacity_kg %> kg</p>
+      <p><span class="tag <%= b.status %>"><%= b.status %></span>
+         <% if (b.pending) { %><span class="tag pending">pickup pending</span><% } %></p>
+      <% if (user.role === 'collector') { %><p class="muted small">Owner: <%= b.owner %></p><% } %>
+      <% if (user.role === 'resident') { %>
+      <div class="actions">
+        <a class="btn small" href="/bins/<%= b.id %>/edit">Update</a>
+        <form method="post" action="/bins/<%= b.id %>/delete" onsubmit="return confirm('Delete this bin and its pickup history?');">
+          <input type="hidden" name="csrf" value="<%= csrf %>">
+          <button class="btn small danger" type="submit">Delete</button>
+        </form>
+      </div>
+      <% } %>
+    </div>
+  </article>
+<% }) %>
+</div>
+<% } %>
+<%- include('partials/footer') %>
